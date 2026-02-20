@@ -44,6 +44,10 @@ func (v *validator) requiredError(field string) {
 	})
 }
 
+func (v *validator) requiredErrorAt(line int, field string) {
+	v.addError(line, fmt.Sprintf("%s is required", field))
+}
+
 func (v *validator) typeError(line int, field, typ string) {
 	v.addError(line, fmt.Sprintf("%s must be %s", field, typ))
 }
@@ -140,6 +144,8 @@ func (v *validator) validateMetadata(node *yaml.Node) {
 		v.requiredError("name")
 	} else if nameVal.Kind != yaml.ScalarNode || nameVal.Tag != "!!str" {
 		v.typeError(nameVal.Line, "name", "string")
+	} else if nameVal.Value == "" {
+		v.requiredErrorAt(nameVal.Line, "name")
 	}
 
 	// namespace — optional, string
@@ -234,6 +240,8 @@ func (v *validator) validateContainer(node *yaml.Node) {
 		v.requiredError("name")
 	} else if nameVal.Kind != yaml.ScalarNode || nameVal.Tag != "!!str" {
 		v.typeError(nameVal.Line, "name", "string")
+	} else if nameVal.Value == "" {
+		v.requiredErrorAt(nameVal.Line, "name")
 	} else if !isSnakeCase(nameVal.Value) {
 		v.formatError(nameVal.Line, "name", nameVal.Value)
 	}
@@ -244,6 +252,8 @@ func (v *validator) validateContainer(node *yaml.Node) {
 		v.requiredError("image")
 	} else if imageVal.Kind != yaml.ScalarNode || imageVal.Tag != "!!str" {
 		v.typeError(imageVal.Line, "image", "string")
+	} else if imageVal.Value == "" {
+		v.requiredErrorAt(imageVal.Line, "image")
 	} else if !isValidImage(imageVal.Value) {
 		v.formatError(imageVal.Line, "image", imageVal.Value)
 	}
@@ -339,6 +349,8 @@ func (v *validator) validateHTTPGet(node *yaml.Node) {
 		v.requiredError("path")
 	} else if pathVal.Kind != yaml.ScalarNode || pathVal.Tag != "!!str" {
 		v.typeError(pathVal.Line, "path", "string")
+	} else if pathVal.Value == "" {
+		v.requiredErrorAt(pathVal.Line, "path")
 	} else if !strings.HasPrefix(pathVal.Value, "/") {
 		v.formatError(pathVal.Line, "path", pathVal.Value)
 	}
